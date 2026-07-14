@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure UUID QR Code Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background-color: #f4f6f9; padding: 20px; }
+        .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 25px; margin-top: 30px; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); width: 220px; }
+        .table-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 5px; color: #333; }
+        .uuid-text { font-size: 0.75rem; color: #777; word-break: break-all; margin-bottom: 15px; font-family: monospace; }
+        .qr-container { display: flex; justify-content: center; }
+    </style>
+</head>
+<body>
+
+    <h1>Secure QR Generator (UUID System)</h1>
+    <p>Each table is assigned a unique, completely unguessable 128-bit identifier string.</p>
+
+    <div class="grid" id="qr-grid"></div>
+
+    <script>
+        // 1. Standard function to generate a cryptographically secure UUIDv4 in JavaScript
+        function generateUUID() {
+            return ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c =>
+                (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+            );
+        }
+
+        // 2. Define your base project URL (using your local development IP or localhost)
+        const baseWebsiteUrl = "http://192.168.1.15:5500/menu.html"; 
+        const totalTables = 5; 
+        const grid = document.getElementById("qr-grid");
+
+        // 3. Loop to generate cards and masked QR codes
+        for (let tableNum = 1; tableNum <= totalTables; tableNum++) {
+            
+            // Generate a completely unique ID for this table (e.g., "4a7b39c2-91ef...")
+            const tableUUID = generateUUID();
+
+            // Create the unreadable URL using the unique ID parameter
+            const secureTableUrl = `${baseWebsiteUrl}?id=${tableUUID}`;
+
+            // Create UI elements for display
+            const card = document.createElement("div");
+            card.className = "card";
+            
+            const title = document.createElement("div");
+            title.className = "table-title";
+            title.innerText = `Table ${tableNum}`;
+            card.appendChild(title);
+
+            // Display the generated UUID text below the title for the project documentation
+            const uuidDisplay = document.createElement("div");
+            uuidDisplay.className = "uuid-text";
+            uuidDisplay.innerText = `ID: ${tableUUID}`;
+            card.appendChild(uuidDisplay);
+
+            const qrContainer = document.createElement("div");
+            qrContainer.className = "qr-container";
+            qrContainer.id = `qr-${tableNum}`;
+            card.appendChild(qrContainer);
+
+            grid.appendChild(card);
+
+            // 4. Draw the QR code containing the unreadable UUID URL
+            new QRCode(document.getElementById(`qr-${tableNum}`), {
+                text: secureTableUrl,
+                width: 160,
+                height: 160,
+                colorDark : "#111111",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.M
+            });
+        }
+    </script>
+</body>
+</html>
